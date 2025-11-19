@@ -1,0 +1,229 @@
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    overflow-x: hidden; /* Mencegah scroll horizontal body */
+    padding: 0 0 20px 0;
+    background: white;
+    box-shadow: none;
+    margin-top: 0;
+    flex-grow: 1;
+}
+
+/* Penyesuaian Wrapper untuk responsivitas */
+.page-content-wrapper {
+    width: 95%;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 10px; /* Padding untuk konten */
+}
+
+.index-container {
+    padding: 40px 10px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+.main-header, .page-header {
+    background-color: #007bff;
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.main-header h1, .page-header h2 {
+    margin: 5px 0 10px;
+    font-size: 2em;
+}
+.page-header {
+    padding: 15px 0;
+    margin-bottom: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-kembali {
+    background-color: #ff9900;
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    font-weight: bold;
+    z-index: 10;
+}
+
+/* Responsivitas Card di Index */
+.card-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap; /* Memastikan card turun ke bawah di layar kecil */
+}
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    text-align: center;
+    width: 90%; /* Lebih besar di HP */
+    max-width: 400px;
+    border-top: 5px solid #ff9900;
+    border-bottom: 5px solid #ff9900;
+    margin-bottom: 20px;
+}
+
+/* Responsivitas Bar Kontrol */
+.controls-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #e9ecef;
+    border-bottom: 1px solid #ddd;
+    border-top: 1px solid #ddd;
+    width: 100%; /* Full width */
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap; /* Penting agar filter turun ke baris baru */
+    box-sizing: border-box;
+}
+.controls-bar select, .controls-bar button {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    flex-grow: 1; /* Biarkan elemen filter memanjang */
+    min-width: 120px;
+}
+.controls-bar button.btn-tambah {
+    margin-left: 0; /* Override margin-left: auto di layar kecil */
+    flex-grow: 1;
+}
+
+/* Responsivitas Tabel - PENTING */
+.table-responsive {
+    overflow-x: auto; /* Memungkinkan scroll horizontal pada tabel */
+    width: 100%;
+}
+table {
+    width: 100%;
+    min-width: 1000px; /* Memastikan tabel tidak terlalu sempit */
+    border-collapse: collapse;
+    margin-top: 0;
+    table-layout: fixed;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px 8px;
+    text-align: left;
+    font-size: 0.9em;
+    word-wrap: break-word;
+}
+th {
+    background-color: #007bff;
+    color: white;
+    font-weight: normal;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap; /* Mencegah header wrap kecuali Judul dan Catatan */
+}
+td:nth-child(7), td:nth-child(8) {
+    text-align: center;
+}
+
+/* Responsivitas Form Grid - PENTING */
+.form-section {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+/* Untuk layar HP, ubah grid menjadi 1 kolom */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-actions, .detail-paket, .catatan-full {
+        grid-column: 1 / 2;
+    }
+    .controls-bar {
+        justify-content: space-between;
+    }
+    .controls-bar select, .controls-bar button {
+        min-width: 48%; /* Dua item per baris */
+        flex-grow: 1;
+    }
+}
+@media (max-width: 480px) {
+    .controls-bar select, .controls-bar button {
+        min-width: 100%; /* Satu item per baris */
+    }
+}
+
+.form-grid label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+}
+.form-grid input, .form-grid select, .form-grid textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+.form-actions {
+    grid-column: 1 / 4;
+    text-align: right;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+.detail-paket {
+    grid-column: 1 / 4;
+    background-color: #f0f8ff;
+    padding: 10px;
+    border: 1px solid #b0e0e6;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+.catatan-full {
+    grid-column: 1 / 4;
+}
+
+footer {
+    text-align: center;
+    padding: 10px;
+    background: #333;
+    color: white;
+    margin-top: auto;
+    width: 100%;
+    font-size: 0.85em;
+}

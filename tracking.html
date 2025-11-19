@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking DO | Tugas Praktik 2 Vue.js</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div id="app" class="container">
+        
+        <header class="page-header">
+            <a href="index.html" class="btn-kembali">&leftarrow; Kembali</a>
+            <i class="fas fa-truck"></i>
+            <div>
+                <h2>Tracking Delivery Order</h2>
+                <p>Kelola dan lacak status pengiriman paket bahan ajar</p>
+            </div>
+        </header>
+
+        <div class="page-content-wrapper">
+            <section class="form-section">
+                <h3><i class="fas fa-file-invoice"></i> Input Delivery Order Baru</h3>
+                
+                <form @submit.prevent="simpanDO">
+                    <div class="form-grid">
+                        
+                        <div>
+                            <label for="doNum">Nomor DO *</label>
+                            <input type="text" id="doNum" v-model="formDO.doNumber" required>
+                        </div>
+                        <div>
+                            <label for="nim">NIM *</label>
+                            <input type="text" id="nim" v-model="formDO.nim" placeholder="Masukkan NIM" required>
+                        </div>
+                        <div>
+                            <label for="nama">Nama Mahasiswa *</label>
+                            <input type="text" id="nama" v-model="formDO.nama" placeholder="Masukkan nama lengkap" required>
+                        </div>
+                        <div>
+                            <label for="ekspedisi">Ekspedisi *</label>
+                            <select id="ekspedisi" v-model="formDO.ekspedisiKode" required>
+                                <option value="">-- Pilih Ekspedisi --</option>
+                                <option v-for="e in pengirimanList" :value="e.kode">{{ e.nama }}</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="paket">Paket Bahan Ajar *</label>
+                            <select id="paket" v-model="formDO.paketKode" required>
+                                <option value="">-- Pilih Paket --</option>
+                                <option v-for="p in paketList" :value="p.kode">{{ p.nama }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="tglKirim">Tanggal Kirim *</label>
+                            <input type="date" id="tglKirim" v-model="formDO.tanggalKirim" required>
+                        </div>
+                        <div></div> 
+                        <div></div> 
+                        
+                        <div class="detail-paket" v-if="selectedPackage">
+                            <h4><i class="fas fa-info-circle"></i> Detail Paket</h4>
+                            <p>
+                                Isi: {{ selectedPackage.isi.join(', ') }}<br>
+                                Total Harga: **{{ formatRupiah(selectedPackage.harga) }}**
+                            </p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" @click="resetForm" class="btn-action btn-reset-form">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                            <button type="submit" :disabled="!isFormValid" class="btn-action btn-simpan-do">
+                                <i class="fas fa-save"></i> Simpan DO
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <section class="form-section">
+                <h3><i class="fas fa-clipboard-list"></i> Daftar Delivery Order</h3>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">No. DO</th>
+                                <th style="width: 10%;">NIM</th>
+                                <th style="width: 20%;">Nama</th>
+                                <th style="width: 15%;">Paket</th>
+                                <th style="width: 10%;">Ekspedisi</th>
+                                <th style="width: 10%;">Tanggal Kirim</th>
+                                <th style="width: 10%;">Total</th>
+                                <th style="width: 10%;">Status</th>
+                                <th style="width: 10%;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="doItem in daftarDO" :key="doItem.doNumber">
+                                <td>{{ doItem.doNumber }}</td>
+                                <td>{{ doItem.nim }}</td>
+                                <td>{{ doItem.nama }}</td>
+                                <td>{{ getPackageName(doItem.paketKode) }}</td>
+                                <td>{{ getExpeditionName(doItem.ekspedisiKode) }}</td>
+                                <td>{{ formatDate(doItem.tanggalKirim) }}</td>
+                                <td>{{ formatRupiah(doItem.total) }}</td>
+                                <td>{{ doItem.status }}</td>
+                                <td>
+                                    <button class="btn-detail" @click="showTrackingDetail(doItem.doNumber)">
+                                        <i class="fas fa-info-circle"></i> Detail
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr v-show="daftarDO.length === 0">
+                                <td colspan="9" style="text-align: center;">Belum ada Delivery Order yang tersimpan.</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
+        
+    </div>
+
+    <footer>
+        &copy; 2025 - Created by **SUPIANTO**
+    </footer>
+
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>

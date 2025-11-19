@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Bahan Ajar | Tugas Praktik 2 Vue.js</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    
+    <div id="app" class="container">
+        
+        <header class="page-header">
+            <a href="index.html" class="btn-kembali">&leftarrow; Kembali</a>
+            <i class="fas fa-boxes"></i>
+            <div>
+                <h2>Stok Bahan Ajar</h2>
+                <p>Pantau kondisi stok bahan ajar di berbagai UPBJJ</p>
+            </div>
+        </header>
+
+        <section class="controls-bar">
+            
+            <select v-model="upbjjFilter">
+                <option value="">Semua UPBJJ</option>
+                <option v-for="upbjj in upbjjList" :value="upbjj">{{ upbjj }}</option>
+            </select>
+            
+            <select v-model="kategoriFilter">
+                <option value="">Semua Kategori</option>
+                <option v-for="kat in kategoriList" :value="kat">{{ kat }}</option>
+            </select>
+
+            <select v-model="statusFilter">
+                <option value="">Semua Status</option>
+                <option value="AMAN">AMAN</option>
+                <option value="KRITIS">KRITIS</option>
+                <option value="HABIS">HABIS</option>
+            </select>
+
+            <select>
+                <option value="">Urutkan</option>
+            </select>
+
+            <button class="btn-reset" @click="resetFilters">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+
+            <button class="btn-tambah" @click="tambahItem">
+                <i class="fas fa-plus"></i> Tambah
+            </button>
+        </section>
+
+        <div class="page-content-wrapper">
+            <section class="form-section" v-if="isFormVisible">
+                <h3>{{ isEditing ? 'Edit Bahan Ajar' : 'Tambah Bahan Ajar Baru' }}</h3>
+                <form @submit.prevent="simpanItem">
+                    <div class="form-grid">
+                        
+                        <div>
+                            <label for="kode">Kode *</label>
+                            <input type="text" id="kode" v-model="formItem.kode" :disabled="isEditing" required>
+                        </div>
+                        <div>
+                            <label for="judul">Judul *</label>
+                            <input type="text" id="judul" v-model="formItem.judul" required>
+                        </div>
+                        <div>
+                            <label for="kategori">Kategori *</label>
+                            <select id="kategori" v-model="formItem.kategori" required>
+                                <option v-for="kat in kategoriList" :value="kat">{{ kat }}</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="upbjj">UPBJJ *</label>
+                            <select id="upbjj" v-model="formItem.upbjj" required>
+                                <option v-for="upbjj in upbjjList" :value="upbjj">{{ upbjj }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lokasi">Lokasi Rak *</label>
+                            <input type="text" id="lokasi" v-model="formItem.lokasiRak" placeholder="Contoh: R1-A3" required>
+                        </div>
+                        <div>
+                            <label for="harga">Harga *</label>
+                            <input type="number" id="harga" v-model.number="formItem.harga" required>
+                        </div>
+                        
+                        <div>
+                            <label for="qty">Qty *</label>
+                            <input type="number" id="qty" v-model.number="formItem.qty" required>
+                        </div>
+                        <div>
+                            <label for="safety">Safety Stock *</label>
+                            <input type="number" id="safety" v-model.number="formItem.safety" required>
+                        </div>
+                        <div></div> 
+
+                        <div class="catatan-full">
+                            <label for="catatan">Catatan (HTML)</label>
+                            <textarea id="catatan" v-model="formItem.catatanHTML" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" @click="isFormVisible = false" class="btn-action btn-batal">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                            <button type="submit" class="btn-action btn-simpan">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Kode</th>
+                            <th style="width: 20%;">Judul</th>
+                            <th style="width: 10%;">Kategori</th>
+                            <th style="width: 8%;">UPBJJ</th>
+                            <th style="width: 8%;">Lokasi Rak</th>
+                            <th style="width: 10%;">Harga</th>
+                            <th style="width: 6%;">Stok</th>
+                            <th style="width: 8%;">Status</th>
+                            <th style="width: 15%;">Catatan</th>
+                            <th style="width: 5%;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in filteredStok" :key="item.kode" :class="getStatusClass(item.qty, item.safety) === 'status-kritis' || getStatusClass(item.qty, item.safety) === 'status-habis' ? 'low-stock' : ''">
+                            <td>{{ item.kode }}</td>
+                            <td>{{ item.judul }}</td>
+                            <td>{{ item.kategori }}</td>
+                            <td>{{ item.upbjj }}</td>
+                            <td>{{ item.lokasiRak }}</td>
+                            <td>{{ formatRupiah(item.harga) }}</td>
+                            <td>{{ item.qty }}</td>
+                            <td>
+                                <span :class="getStatusClass(item.qty, item.safety)">
+                                    {{ getStatus(item.qty, item.safety) }}
+                                </span>
+                            </td>
+                            <td v-html="item.catatanHTML"></td>
+                            <td>
+                                <button class="btn-edit" @click="editItem(item.kode)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr v-show="filteredStok.length === 0">
+                            <td colspan="10" style="text-align: center;">Tidak ada data stok yang ditemukan.</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 - Created by **SUPIANTO**
+    </footer>
+
+    <script src="js/stok-app.js"></script>
+</body>
+</html>
